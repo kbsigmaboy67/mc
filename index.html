@@ -43,7 +43,7 @@
         const blob = new Blob([text], { type: "text/html" });
         const url = URL.createObjectURL(blob);
 
-        window.open(url, "_blank", "noopener,noreferrer");
+        window.open(url, "_blank", "noopener,noreferrer","k:pop");
       } catch (e) {
         alert("Failed to load: " + e);
       }

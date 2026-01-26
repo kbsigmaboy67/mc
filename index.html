@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Eaglercraft Launcher</title>
+  <style>
+    body {
+      background: #0b0b0b;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding-top: 60px;
+    }
+    button {
+      font-size: 20px;
+      padding: 15px 30px;
+      margin: 15px;
+      background: #1e90ff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #3aa0ff;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Eaglercraft</h1>
+  <p>Select version:</p>
+
+  <button onclick="launch('1.8.html')">Launch 1.8</button>
+  <button onclick="launch('1.12.html')">Launch 1.12</button>
+
+  <script>
+    async function launch(file) {
+      try {
+        const res = await fetch(file, { cache: "no-store" });
+        const text = await res.text();
+
+        const blob = new Blob([text], { type: "text/html" });
+        const url = URL.createObjectURL(blob);
+
+        window.open(url, "_blank", "noopener,noreferrer");
+      } catch (e) {
+        alert("Failed to load: " + e);
+      }
+    }
+  </script>
+
+</body>
+</html>

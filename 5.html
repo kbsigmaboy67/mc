@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Launcher</title>
+  <style>
+    body {
+      background:#111;
+      color:white;
+      font-family:sans-serif;
+      text-align:center;
+      padding-top:80px;
+    }
+    button {
+      font-size:22px;
+      padding:16px 40px;
+      margin:20px;
+      border-radius:10px;
+      border:none;
+      background:#1a73e8;
+      color:white;
+      cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Select version</h2>
+<button onclick="launch('1.8.html')">Launch 1.8</button>
+<button onclick="launch('1.12.html')">Launch 1.12</button>
+
+<script>
+function launch(file) {
+
+  // 1. Open popup immediately (avoids popup blocking)
+  const win = window.open("", "_blank", "popup=yes,width=1280,height=720");
+
+  if (!win) {
+    alert("Popup blocked. Allow popups.");
+    return;
+  }
+
+  // 2. Instant loading screen inside popup
+  win.document.write(`
+    <title>Google</title>
+    <link rel="icon" href="https://www.google.com/favicon.ico">
+    <body style="background:#111;color:white;font-family:sans-serif;text-align:center;padding-top:80px">
+      <h2>Loading...</h2>
+      <p>Please wait</p>
+    </body>
+  `);
+  win.document.close();
+
+  // 3. Fetch the big HTML
+  fetch(file, { cache: "force-cache" })
+    .then(r => r.text())
+    .then(html => {
+
+      // 4. Inject cloaking into loaded HTML
+      const cloak = `
+        <title>Google</title>
+        <link rel="icon" href="https://www.google.com/favicon.ico">
+        <meta name="referrer" content="no-referrer">
+      `;
+
+      if (html.includes("</head>")) {
+        html = html.replace("</head>", cloak + "</head>");
+      } else {
+        html = cloak + html;
+      }
+
+      // 5. Create Blob from modified HTML
+      const blob = new Blob([html], { type: "text/html" });
+      const blobUrl = URL.createObjectURL(blob);
+
+      // 6. Navigate popup to Blob (no redirect chains)
+      win.location.replace(blobUrl);
+    })
+    .catch(err => {
+      win.document.body.innerHTML = "<h2>Failed to load</h2>";
+    });
+}
+</script>
+
+</body>
+</html>

@@ -2,66 +2,77 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>Launcher</title>
+  <title>Google</title>
+  <link rel="icon" href="https://www.google.com/favicon.ico">
+  <style>
+    body {
+      background: #111;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding-top: 80px;
+    }
+    button {
+      font-size: 22px;
+      padding: 16px 40px;
+      margin: 20px;
+      border: none;
+      border-radius: 10px;
+      background: #1a73e8;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #4285f4;
+    }
+  </style>
 </head>
-<body style="background:#111;color:white;text-align:center;padding-top:60px;font-family:sans-serif">
+<body>
 
-<h2>Select version</h2>
+<h1>Launcher</h1>
+<p>Select version:</p>
+
 <button onclick="launch('1.8.html')">Launch 1.8</button>
 <button onclick="launch('1.12.html')">Launch 1.12</button>
 
 <script>
-function launch(file) {
-  // 1. Open popup immediately (this avoids popup blocking)
-  const win = window.open("", "_blank", "popup=yes,width=1280,height=720");
+async function launch(file) {
+  try {
+    const res = await fetch(file, { cache: "no-store" });
+    let html = await res.text();
 
-  if (!win) {
-    alert("Popup blocked. Allow popups.");
-    return;
+    // Inject Google tab cloaking into the loaded HTML
+    const cloak = `
+      <title>Google</title>
+      <link rel="icon" href="https://www.google.com/favicon.ico">
+      <meta name="referrer" content="no-referrer">
+    `;
+
+    if (html.includes("</head>")) {
+      html = html.replace("</head>", cloak + "</head>");
+    } else {
+      html = cloak + html;
+    }
+
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+
+    // Open as popup-style window
+    window.open(
+      url,
+      "_blank",
+      "popup=yes,width=1280,height=720,left=100,top=100,noopener,noreferrer"
+    );
+
+    // Immediately cloak current tab by navigating away
+    window.location.replace("https://www.google.com");
+
+  } catch (err) {
+    alert("Launch failed: " + err);
   }
-
-  // 2. Show loading screen instantly
-  win.document.write(`
-    <title>Google</title>
-    <link rel="icon" href="https://www.google.com/favicon.ico">
-    <body style="background:#111;color:white;font-family:sans-serif;text-align:center;padding-top:80px">
-      <h2>Loading...</h2>
-      <p>Please wait</p>
-    </body>
-  `);
-  win.document.close();
-
-  // 3. Fetch in background
-  fetch(file, { cache: "no-store" })
-    .then(r => r.text())
-    .then(html => {
-
-      // Inject cloaking
-      const cloak = `
-        <title>Google</title>
-        <link rel="icon" href="https://www.google.com/favicon.ico">
-        <meta name="referrer" content="no-referrer">
-      `;
-
-      if (html.includes("</head>")) {
-        html = html.replace("</head>", cloak + "</head>");
-      } else {
-        html = cloak + html;
-      }
-
-      // 4. Replace popup content directly (no blob needed)
-      win.document.open();
-      win.document.write(html);
-      win.document.close();
-    })
-    .catch(err => {
-      win.document.body.innerHTML = "<h2>Failed to load</h2>";
-    });
-
-  // 5. Optionally hide launcher
-  window.location.replace("https://www.google.com");
 }
 </script>
 
 </body>
-</html>
+</html> 
+ 

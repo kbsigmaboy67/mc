@@ -3,27 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <title>Launcher</title>
-  <style>
-    body {
-      background:#111;
-      color:white;
-      font-family:sans-serif;
-      text-align:center;
-      padding-top:80px;
-    }
-    button {
-      font-size:22px;
-      padding:16px 40px;
-      margin:20px;
-      border-radius:10px;
-      border:none;
-      background:#1a73e8;
-      color:white;
-      cursor:pointer;
-    }
-  </style>
 </head>
-<body>
+<body style="background:#111;color:white;text-align:center;padding-top:60px;font-family:sans-serif">
 
 <h2>Select version</h2>
 <button onclick="launch('1.8.html')">Launch 1.8</button>
@@ -31,8 +12,7 @@
 
 <script>
 function launch(file) {
-
-  // 1. Open popup immediately (avoids popup blocking)
+  // 1. Open popup immediately (this avoids popup blocking)
   const win = window.open("", "_blank", "popup=yes,width=1280,height=720");
 
   if (!win) {
@@ -40,7 +20,7 @@ function launch(file) {
     return;
   }
 
-  // 2. Instant loading screen inside popup
+  // 2. Show loading screen instantly
   win.document.write(`
     <title>Google</title>
     <link rel="icon" href="https://www.google.com/favicon.ico">
@@ -51,12 +31,12 @@ function launch(file) {
   `);
   win.document.close();
 
-  // 3. Fetch the big HTML
-  fetch(file, { cache: "force-cache" })
+  // 3. Fetch in background
+  fetch(file, { cache: "no-store" })
     .then(r => r.text())
     .then(html => {
 
-      // 4. Inject cloaking into loaded HTML
+      // Inject cloaking
       const cloak = `
         <title>Google</title>
         <link rel="icon" href="https://www.google.com/favicon.ico">
@@ -69,16 +49,17 @@ function launch(file) {
         html = cloak + html;
       }
 
-      // 5. Create Blob from modified HTML
-      const blob = new Blob([html], { type: "text/html" });
-      const blobUrl = URL.createObjectURL(blob);
-
-      // 6. Navigate popup to Blob (no redirect chains)
-      win.location.replace(blobUrl);
+      // 4. Replace popup content directly (no blob needed)
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
     })
     .catch(err => {
       win.document.body.innerHTML = "<h2>Failed to load</h2>";
     });
+
+  // 5. Optionally hide launcher
+  window.location.replace("https://www.google.com");
 }
 </script>
 

@@ -2,53 +2,76 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>Eaglercraft Launcher</title>
+  <title>Google</title>
+  <link rel="icon" href="https://www.google.com/favicon.ico">
   <style>
     body {
-      background: #0b0b0b;
+      background: #111;
       color: white;
       font-family: Arial, sans-serif;
       text-align: center;
-      padding-top: 60px;
+      padding-top: 80px;
     }
     button {
-      font-size: 20px;
-      padding: 15px 30px;
-      margin: 15px;
-      background: #1e90ff;
-      color: white;
+      font-size: 22px;
+      padding: 16px 40px;
+      margin: 20px;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
+      background: #1a73e8;
+      color: white;
       cursor: pointer;
     }
     button:hover {
-      background: #3aa0ff;
+      background: #4285f4;
     }
   </style>
 </head>
 <body>
 
-  <h1>Eaglercraft</h1>
-  <p>Select version:</p>
+<h1>Launcher</h1>
+<p>Select version:</p>
 
-  <button onclick="launch('1.8.html')">Launch 1.8</button>
-  <button onclick="launch('1.12.html')">Launch 1.12</button>
+<button onclick="launch('1.8.html')">Launch 1.8</button>
+<button onclick="launch('1.12.html')">Launch 1.12</button>
 
-  <script>
-    async function launch(file) {
-      try {
-        const res = await fetch(file, { cache: "no-store" });
-        const text = await res.text();
+<script>
+async function launch(file) {
+  try {
+    const res = await fetch(file, { cache: "no-store" });
+    let html = await res.text();
 
-        const blob = new Blob([text], { type: "text/html" });
-        const url = URL.createObjectURL(blob);
+    // Inject Google tab cloaking into the loaded HTML
+    const cloak = `
+      <title>Google</title>
+      <link rel="icon" href="https://www.google.com/favicon.ico">
+      <meta name="referrer" content="no-referrer">
+    `;
 
-        window.open(url, "_blank", "noopener,noreferrer","k:pop");
-      } catch (e) {
-        alert("Failed to load: " + e);
-      }
+    if (html.includes("</head>")) {
+      html = html.replace("</head>", cloak + "</head>");
+    } else {
+      html = cloak + html;
     }
-  </script>
+
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+
+    // Open as popup-style window
+    window.open(
+      url,
+      "_blank",
+      "popup=yes,width=1280,height=720,left=100,top=100,noopener,noreferrer"
+    );
+
+    // Immediately cloak current tab by navigating away
+    window.location.replace("https://www.google.com");
+
+  } catch (err) {
+    alert("Launch failed: " + err);
+  }
+}
+</script>
 
 </body>
 </html>

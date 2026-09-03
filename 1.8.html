@@ -30,13 +30,43 @@ var relayId = Math.floor(Math.random() * 3);
 // %%%%%%%%% launch options %%%%%%%%%%%%
 
 window.eaglercraftXOpts = {
-	container: "game_frame",
-	worldsDB: "worlds",
-	relays: [
-		{ addr: "wss://relay.deev.is/", comment: "lax1dude relay #1", primary: relayId == 0 },
-		{ addr: "wss://relay.lax1dude.net/", comment: "lax1dude relay #2", primary: relayId == 1 },
-		{ addr: "wss://relay.shhnowisnottheti.me/", comment: "ayunami relay #1", primary: relayId == 2 }
-	]
+
+  container: "game_frame",
+
+  worldsDB: "worlds",
+
+  relays: [
+
+    { addr: "wss://relay.deev.is/", comment: "lax1dude relay #1", primary: relayId == 0 },
+
+    { addr: "wss://relay.lax1dude.net/", comment: "lax1dude relay #2", primary: relayId == 1 },
+
+    { addr: "wss://relay.shhnowisnottheti.me/", comment: "ayunami relay #1", primary: relayId == 2 },
+
+    { addr: "wss://mc.arch.lol/", comment: "ArchMC", primary: false },
+
+    { addr: "wss://mc.lamplifesteal.xyz/", comment: "LampLifeSteal", primary: false },
+
+    { addr: "wss://mc.voidsent.net/", comment: "VoidSent", primary: false },
+
+    { addr: "wss://blobcraft.club/", comment: "BlobCraft", primary: false },
+
+    { addr: "wss://mc.ricenetwork.xyz/", comment: "Rice Network", primary: false },
+
+    { addr: "wss://clever-teaching.com/", comment: "CleverTeaching", primary: false },
+
+    { addr: "wss://vanillamc.tech/", comment: "VanillaMC", primary: false },
+
+    { addr: "wss://mc.zyth.me/", comment: "ZythMC", primary: false },
+
+    { addr: "wss://mc.asspixel.net/", comment: "AssPixel Network", primary: false },
+
+    { addr: "wss://play.zels.net/", comment: "ZelzNET", primary: false },
+
+    { addr: "wss://eag.hyper-network.net/", comment: "Hyper Network", primary: false }
+
+  ]
+
 };
 
 // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -101,7 +131,7 @@ b.src=a;document.head.appendChild(b)}}}}}else b='window.eaglercraftXOpts.contain
   font-weight: 200;
   font-style: thin;
   font-variation-settings:
-    "BLED" -70,
+    "BLED" -90,
     "SCAN" 0;
 }
 </style>
@@ -116,5 +146,4 @@ b.src=a;document.head.appendChild(b)}}}}}else b='window.eaglercraftXOpts.contain
 </div>
 </div>
 </body>
-
 </html>
